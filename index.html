@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Personality Scanner 💖</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      text-align: center;
+      padding: 30px;
+      transition: background 1s;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      max-width: 420px;
+      margin: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      width: 80%;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 12px;
+      margin: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4d88;
+      color: white;
+      cursor: pointer;
+    }
+
+    .progress {
+      background: #eee;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 10px;
+      background: #ff4d88;
+      width: 0%;
+      border-radius: 10px;
+      transition: 0.4s;
+    }
+
+    .typing { margin-top: 10px; font-size: 18px; }
+  </style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+</audio>
+
+<div class="container" id="main">
+  <h2>Welcome 💕</h2>
+  <p>Enter your name to start AI scan 🤖</p>
+  <input type="text" id="nameInput" placeholder="Your name...">
+  <br>
+  <button onclick="start()">Start Test</button>
+</div>
+
+<script>
+let step = 0;
+let totalSteps = 5;
+let userName = "";
+let colorInterval;
+
+// 🎵 music
+document.body.addEventListener("click", () => {
+  document.getElementById("bgMusic").play();
+}, { once: true });
+
+function start(){
+  userName = document.getElementById("nameInput").value || "Cutie 😏";
+
+  document.getElementById("main").innerHTML = `
+    <h2>Hey ${userName} 💕</h2>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <h3 id="question">Favorite food? 🍕</h3>
+    <div id="answers">
+      <button onclick="next()">Pizza</button>
+      <button onclick="next()">Chocolate</button>
+      <button onclick="next()">Fries</button>
+    </div>
+  `;
+}
+
+function updateBar(){
+  document.getElementById("bar").style.width = (step/totalSteps*100)+"%";
+}
+
+function next(){
+  step++; updateBar();
+
+  if(step==1) q("Who do you love most?",["Family","Friends","Me ❤️"]);
+  else if(step==2) q("Perfect date?",["Movie","Sleep","Me ❤️"]);
+  else if(step==3) q("Who you text most?",["Bestie","Family","Me ❤️"]);
+  else if(step==4) q("Who makes you smile?",["Memes","Food","Me ❤️"]);
+  else showLoading();
+}
+
+function q(text, opts){
+  document.getElementById("question").innerText=text;
+  let b="";
+  opts.forEach(o=>b+=`<button onclick="next()">${o}</button>`);
+  document.getElementById("answers").innerHTML=b;
+}
+
+// 🌈 background animation
+function startColorShift(){
+  let colors=["#ff9a9e","#fad0c4","#fbc2eb","#a6c1ee"];
+  let i=0;
+  return setInterval(()=>{
+    document.body.style.background=
+      `linear-gradient(135deg, ${colors[i]}, ${colors[(i+1)%colors.length]})`;
+    i=(i+1)%colors.length;
+  },1000);
+}
+
+function showLoading(){
+  document.getElementById("main").innerHTML=`
+    <h2>AI Deep Scan Running... 🤖</h2>
+    <p id="percent">0%</p>
+    <p class="typing" id="typing"></p>
+  `;
+
+  colorInterval = startColorShift();
+
+  setTimeout(()=>alert("⚠️ Accessing identity database..."),500);
+  setTimeout(()=>alert("📸 Camera scan initializing..."),1200);
+
+  let messages=[
+    "🔍 Detecting identity...",
+    "📍 Tracking location...",
+    "📸 Scanning face...",
+    "💬 Reading chats...",
+    "❤️ Detecting crush...",
+    "🧠 Analyzing brain..."
+  ];
+
+  let i=0;
+  let percent=0;
+
+  let interval=setInterval(()=>{
+    percent+=Math.floor(Math.random()*15);
+    if(percent>100) percent=100;
+
+    document.getElementById("percent").innerText=percent+"%";
+    document.getElementById("typing").innerText=messages[i%messages.length];
+    i++;
+
+    if(percent>=100){
+      clearInterval(interval);
+      setTimeout(showResult,1000);
+    }
+  },700);
+}
+
+function showResult(){
+  clearInterval(colorInterval);
+
+  document.getElementById("main").innerHTML=`
+    <h1>⚠️ RESULT ⚠️</h1>
+
+    <p style="font-size:22px;">
+      ${userName}... 😳<br><br>
+      You are <b>1000% in love</b> with<br>
+      <b>Mr. Tejraj Bakanetti</b> 😏💖
+    </p>
+
+    <p>Wow Its Impressive</p>
+
+    <button onclick="reveal()">💌 Reveal Secret</button>
+
+    <p id="secret" style="display:none;margin-top:10px;">
+      I made this just to make you smile... You happy then I am also happy... Mine World Bhagya 🌍❤️😄
+    </p>
+  `;
+
+  confetti({particleCount:300,spread:140});
+
+  if(navigator.vibrate){
+    navigator.vibrate([200,100,200,300]);
+  }
+}
+
+function reveal(){
+  document.getElementById("secret").style.display="block";
+}
+</script>
+
+</body>
+</html>
